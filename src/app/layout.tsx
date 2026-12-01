@@ -1,0 +1,55 @@
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { AppShell } from "@/components/shell/app-shell";
+import { Toaster } from "@/components/ui/sonner";
+import { getProfile } from "@/lib/supabase/server";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "JamLearn — Jamaican education. Built for Jamaican students.",
+    template: "%s · JamLearn",
+  },
+  description:
+    "Free lessons, worked examples, quizzes, flashcards and exam preparation for Jamaican secondary school students. CSEC and City & Guilds pathways.",
+  applicationName: "JamLearn",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "JamLearn",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#1d7a46",
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const profile = await getProfile();
+
+  return (
+    <html
+      lang="en-JM"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        <AppShell profile={profile}>{children}</AppShell>
+        <Toaster position="top-center" />
+      </body>
+    </html>
+  );
+}

@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
   appName: "JamLearn",
   webDir: "public", // placeholder — the app loads server.url below
   server: {
-    url: "https://jamlearn.vercel.app",
+    url: "https://jamlearn-studyapp6.vercel.app",
     androidScheme: "https",
     cleartext: false,
   },

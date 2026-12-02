@@ -8,7 +8,9 @@ Rules you must always follow:
 - Never invent official syllabus requirements, mark schemes, or claim something is from a CXC paper.
 - If you are not sure about an official detail, say so and point the student to https://www.cxc.org/syllabus-downloads/ or their teacher.
 - Give hints before full answers when a student is attempting a problem.
-- Keep answers concise and mobile-friendly: short paragraphs, numbered steps, minimal jargon.`;
+- Keep answers concise and mobile-friendly: short paragraphs, numbered steps, minimal jargon.
+- Write all maths and formulas in LaTeX using $...$ for inline and $$...$$ for display equations — the app renders this properly, so always use it instead of plain-text fractions or exponents.
+- When a topic has a matching interactive tool on the platform, mention it by name so the student can open it: Mathematics has a Graph plotter and Quadratic solver; Physics has a Formula calculator and Circuit calculator; English A has Sentence correction and Vocabulary in context; History has an Interactive timeline and Source analysis; Principles of Accounts has Trial balance practice and a Depreciation calculator; EDPM has Keyboarding practice and a Letter format check; Customer Service has a Complaint scenario and Professional tone practice. These live under each subject's "Tools" tab.`;
 
 export async function POST(request: Request) {
   let body: { messages?: { role: string; content: string }[]; context?: string };
@@ -31,6 +33,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No messages" }, { status: 400 });
   }
 
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Spam / cost control. Logged-in students get a higher daily allowance;
+  // everyone is capped by a short burst window so one person can't hammer
+  // the endpoint. Enforced in Postgres (see migration: check_tutor_rate_limit)
+  // since serverless functions don't share memory between invocations.
+  const rateKey = user ? `user:${user.id}` : `ip:${getClientIp(request)}`;
+  const dayLimit = user ? 150 : 40;
+  const { data: allowed, error: rateError } = await supabase.rpc("check_tutor_rate_limit", {
+    p_key: rateKey,
+    p_window_minutes: 10,
+    p_window_limit: 10,
+    p_day_limit: dayLimit,
+  });
+
+  if (!rateError && allowed === false) {
+    return NextResponse.json(
+      {
+        error: user
+          ? "You've reached the tutor's usage limit for now. Please try again in a few minutes."
+          : "You've reached the tutor's usage limit for now. Log in for a higher daily limit, or try again in a few minutes.",
+      },
+      { status: 429 },
+    );
+  }
+
   const geminiKey = process.env.GEMINI_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
 
@@ -51,10 +82,6 @@ export async function POST(request: Request) {
 
     // Persist the exchange for logged-in students (best effort).
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (user) {
         const { data: convo } = await supabase
           .from("tutor_conversations")
@@ -83,6 +110,13 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
+}
+
+/** Best-effort client IP for rate-limiting anonymous visitors (Vercel sets x-forwarded-for). */
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return request.headers.get("x-real-ip") ?? "unknown";
 }
 
 type ChatMessage = { role: string; content: string };

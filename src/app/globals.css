@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "katex/dist/katex.min.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -182,4 +183,11 @@
 }
 .lesson-prose img {
   @apply my-4 max-w-full rounded-lg border;
+}
+/* KaTeX: equations can be wider than a phone screen — scroll instead of overflow */
+.lesson-prose .katex-display {
+  @apply my-3 overflow-x-auto overflow-y-hidden py-1;
+}
+.lesson-prose .katex {
+  font-size: 1.02em;
 }

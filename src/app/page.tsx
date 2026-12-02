@@ -2,11 +2,8 @@ import Link from "next/link";
 import { ArrowRight, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Faq1 } from "@/components/ui/faq-1";
 import { Footer2 } from "@/components/ui/footer-2";
-import { SubjectCard } from "@/components/subjects/subject-card";
-import { getSubjects } from "@/lib/data";
 
 const faqs = [
   {
@@ -25,7 +22,7 @@ const faqs = [
     id: "subjects",
     question: "What subjects are available right now?",
     answer:
-      "English A, Mathematics, Physics, History, Customer Service, Principles of Accounts and EDPM — all Grade 11, aligned to CSEC and City & Guilds. More subjects and grades are being added.",
+      "English A, Mathematics, Physics, History, Customer Service, Principles of Accounts, EDPM, Biology and Information Technology — aligned to CSEC and City & Guilds. More subjects and grades are being added.",
   },
   {
     id: "official",
@@ -35,14 +32,7 @@ const faqs = [
   },
 ];
 
-export default async function HomePage() {
-  let subjects: Awaited<ReturnType<typeof getSubjects>> = [];
-  try {
-    subjects = await getSubjects();
-  } catch {
-    // DB unreachable — render the page without the catalogue.
-  }
-
+export default function HomePage() {
   return (
     <div>
       {/* Hero — intentionally minimal: one headline, one line, two actions */}
@@ -56,8 +46,8 @@ export default async function HomePage() {
             <span className="text-primary">Built for Jamaican students.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-[15px] text-muted-foreground md:text-base">
-            Lessons, quizzes and exam prep for Grade 11 — aligned to CSEC and
-            City &amp; Guilds. No account needed to browse.
+            Lessons, quizzes and exam prep for secondary school — aligned to
+            CSEC and City &amp; Guilds. No account needed to browse.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg">
@@ -70,24 +60,6 @@ export default async function HomePage() {
             </Button>
           </div>
         </div>
-      </section>
-
-      {/* Subjects — the core of the homepage */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-10">
-        <h2 className="text-lg font-semibold tracking-tight">Grade 11 subjects</h2>
-        {subjects.length === 0 ? (
-          <Card className="mt-4">
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              The subject catalogue is being prepared. Check back shortly.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {subjects.map((s) => (
-              <SubjectCard key={s.id} subject={s} />
-            ))}
-          </div>
-        )}
       </section>
 
       {/* FAQ — Watermelon UI faq-1 */}

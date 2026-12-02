@@ -31,29 +31,43 @@ export async function getSubjectBySlug(slug: string) {
     .single();
   if (!subject) return null;
 
-  const [{ data: modules }, { data: syllabus }, { data: resources }, { data: papers }] =
-    await Promise.all([
-      supabase
-        .from("modules")
-        .select("*, topics(*)")
-        .eq("subject_id", subject.id)
-        .order("sort_order"),
-      supabase
-        .from("syllabus_versions")
-        .select("*")
-        .eq("subject_id", subject.id)
-        .eq("is_current", true),
-      supabase
-        .from("learning_resources")
-        .select("*")
-        .eq("subject_id", subject.id)
-        .order("created_at"),
-      supabase
-        .from("past_paper_refs")
-        .select("*")
-        .eq("subject_id", subject.id)
-        .order("year", { ascending: false }),
-    ]);
+  const [
+    { data: modules },
+    { data: syllabus },
+    { data: resources },
+    { data: papers },
+    { data: mockExams },
+  ] = await Promise.all([
+    supabase
+      .from("modules")
+      .select("*, topics(*)")
+      .eq("subject_id", subject.id)
+      .order("sort_order"),
+    supabase
+      .from("syllabus_versions")
+      .select("*")
+      .eq("subject_id", subject.id)
+      .eq("is_current", true),
+    supabase
+      .from("learning_resources")
+      .select("*")
+      .eq("subject_id", subject.id)
+      .order("created_at"),
+    supabase
+      .from("past_paper_refs")
+      .select("*")
+      .eq("subject_id", subject.id)
+      .order("year", { ascending: false }),
+    // Subject-level mock exams (not tied to a single topic) — distinct from
+    // the official past-paper links, clearly labelled as platform-created.
+    supabase
+      .from("quizzes")
+      .select("*, questions(*, answer_options(*))")
+      .eq("subject_id", subject.id)
+      .is("topic_id", null)
+      .eq("kind", "mock_exam")
+      .eq("status", "published"),
+  ]);
 
   const sortedModules = (modules ?? []).map((m) => ({
     ...m,
@@ -62,38 +76,51 @@ export async function getSubjectBySlug(slug: string) {
       .sort((a, b) => a.sort_order - b.sort_order),
   })) as Module[];
 
+  const mockExamList = ((mockExams ?? []) as Quiz[]).map((q) => ({
+    ...q,
+    questions: (q.questions ?? [])
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((qq) => ({
+        ...qq,
+        answer_options: (qq.answer_options ?? []).sort((a, b) => a.sort_order - b.sort_order),
+      })),
+  }));
+
   return {
     subject: subject as Subject,
     modules: sortedModules,
     syllabus: syllabus?.[0] ?? null,
     resources: (resources ?? []) as LearningResource[],
     pastPapers: (papers ?? []) as PastPaperRef[],
+    mockExams: mockExamList,
   };
 }
 
 export async function getTopicBundle(subjectSlug: string, topicSlug: string) {
   const supabase = await createClient();
-  const { data: subject } = await supabase
-    .from("subjects")
-    .select("id, slug, name, short_name, color, icon")
-    .eq("slug", subjectSlug)
-    .single();
-  if (!subject) return null;
 
-  const { data: modules } = await supabase
-    .from("modules")
-    .select("id, title, code")
-    .eq("subject_id", subject.id);
-  const moduleIds = (modules ?? []).map((m) => m.id);
-  if (moduleIds.length === 0) return null;
-
-  const { data: topic } = await supabase
+  // One round trip: filter topics by slug while joining through its module
+  // to the subject, instead of three sequential lookups (subject → modules
+  // → topic). The inner joins also enforce the subject/topic relationship.
+  const { data: topicRow } = await supabase
     .from("topics")
-    .select("*")
-    .in("module_id", moduleIds)
+    .select(
+      "*, module:modules!inner(id, title, code, subject:subjects!inner(id, slug, name, short_name, color, icon))",
+    )
     .eq("slug", topicSlug)
+    .eq("module.subject.slug", subjectSlug)
     .single();
-  if (!topic) return null;
+  if (!topicRow) return null;
+
+  const { module: moduleWithSubject, ...topic } = topicRow as typeof topicRow & {
+    module: { id: string; title: string; code: string | null; subject: typeof topicRow };
+  };
+  const subject = moduleWithSubject.subject;
+  const module = {
+    id: moduleWithSubject.id,
+    title: moduleWithSubject.title,
+    code: moduleWithSubject.code,
+  };
 
   const [{ data: lessons }, { data: examples }, { data: quizzes }, { data: flashcards }] =
     await Promise.all([
@@ -135,8 +162,6 @@ export async function getTopicBundle(subjectSlug: string, topicSlug: string) {
         ),
       })),
   }));
-
-  const module = (modules ?? []).find((m) => m.id === topic.module_id) ?? null;
 
   return {
     subject,

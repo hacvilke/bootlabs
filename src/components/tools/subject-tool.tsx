@@ -1,39 +1,41 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { MathGrapher } from "@/components/tools/math-grapher";
-import { PhysicsCalculator } from "@/components/tools/physics-calculator";
-import { GrammarPractice } from "@/components/tools/grammar-practice";
-import { HistoryTimeline } from "@/components/tools/history-timeline";
-import { LedgerPractice } from "@/components/tools/ledger-practice";
-import { TypingPractice } from "@/components/tools/typing-practice";
-import { ServiceScenario } from "@/components/tools/service-scenario";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
 
-/**
- * Subject-specific interactive tools. Each subject registers its own tools —
- * new subjects can add theirs here without touching the rest of the platform.
- */
-export function SubjectTool({ slug }: { slug: string }) {
-  switch (slug) {
-    case "mathematics":
-      return <MathGrapher />;
-    case "physics":
-      return <PhysicsCalculator />;
-    case "english-a":
-      return <GrammarPractice />;
-    case "history":
-      return <HistoryTimeline />;
-    case "principles-of-accounts":
-      return <LedgerPractice />;
-    case "edpm":
-      return <TypingPractice />;
-    case "customer-service":
-      return <ServiceScenario />;
-    default:
-      return (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            Interactive tools for this subject are in development.
-          </CardContent>
-        </Card>
-      );
-  }
+const loading = () => <Skeleton className="h-64 rounded-xl" />;
+
+// Each entry is dynamically imported so a subject page only downloads the
+// JS for the tool the student actually opens, not all seven subjects' tools.
+const toolRegistry: Record<string, { label: string; Component: React.ComponentType }[]> = {
+  mathematics: [
+    { label: "Graph plotter", Component: dynamic(() => import("@/components/tools/math-grapher").then((m) => m.MathGrapher), { loading }) },
+    { label: "Quadratic solver", Component: dynamic(() => import("@/components/tools/quadratic-solver").then((m) => m.QuadraticSolver), { loading }) },
+  ],
+  physics: [
+    { label: "Formula calculator", Component: dynamic(() => import("@/components/tools/physics-calculator").then((m) => m.PhysicsCalculator), { loading }) },
+    { label: "Circuit calculator", Component: dynamic(() => import("@/components/tools/circuit-calculator").then((m) => m.CircuitCalculator), { loading }) },
+  ],
+  "english-a": [
+    { label: "Sentence correction", Component: dynamic(() => import("@/components/tools/grammar-practice").then((m) => m.GrammarPractice), { loading }) },
+    { label: "Vocabulary in context", Component: dynamic(() => import("@/components/tools/vocabulary-practice").then((m) => m.VocabularyPractice), { loading }) },
+  ],
+  history: [
+    { label: "Interactive timeline", Component: dynamic(() => import("@/components/tools/history-timeline").then((m) => m.HistoryTimeline), { loading }) },
+    { label: "Source analysis", Component: dynamic(() => import("@/components/tools/source-analysis").then((m) => m.SourceAnalysis), { loading }) },
+  ],
+  "principles-of-accounts": [
+    { label: "Trial balance practice", Component: dynamic(() => import("@/components/tools/ledger-practice").then((m) => m.LedgerPractice), { loading }) },
+    { label: "Depreciation calculator", Component: dynamic(() => import("@/components/tools/depreciation-calculator").then((m) => m.DepreciationCalculator), { loading }) },
+  ],
+  edpm: [
+    { label: "Keyboarding practice", Component: dynamic(() => import("@/components/tools/typing-practice").then((m) => m.TypingPractice), { loading }) },
+    { label: "Letter format check", Component: dynamic(() => import("@/components/tools/letter-format-check").then((m) => m.LetterFormatCheck), { loading }) },
+  ],
+  "customer-service": [
+    { label: "Complaint scenario", Component: dynamic(() => import("@/components/tools/service-scenario").then((m) => m.ServiceScenario), { loading }) },
+    { label: "Professional tone", Component: dynamic(() => import("@/components/tools/tone-rewrite").then((m) => m.ToneRewrite), { loading }) },
+  ],
+};
+
+export function getSubjectTools(slug: string) {
+  return toolRegistry[slug] ?? [];
 }

@@ -1,30 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  BookOpen,
-  GraduationCap,
-  Home,
-  LayoutDashboard,
-  LogOut,
-  MessageCircleQuestion,
-  Settings2,
-  User,
-} from "lucide-react";
+import { usePathname } from "next/navigation";
+import { BookOpen, GraduationCap, Home, LayoutDashboard, MessageCircleQuestion } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { createClient } from "@/lib/supabase/client";
-import type { Profile } from "@/lib/types";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -34,28 +13,20 @@ const navItems = [
 ] as const;
 
 export function AppShell({
-  profile,
+  accountSlot,
   children,
 }: {
-  profile: Profile | null;
+  accountSlot: React.ReactNode;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-
-  async function signOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
-  }
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {/* Top bar */}
+      {/* Top bar — static and fast; the account menu streams in separately */}
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2 font-semibold">
@@ -78,70 +49,9 @@ export function AppShell({
                 {item.label}
               </Link>
             ))}
-            {profile?.role === "admin" && (
-              <Link
-                href="/admin"
-                className={cn(
-                  "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-                  isActive("/admin") && "bg-accent text-accent-foreground",
-                )}
-              >
-                Admin
-              </Link>
-            )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
-            {profile ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    aria-label="Account menu"
-                    className="rounded-full outline-none ring-ring focus-visible:ring-2"
-                  >
-                    <Avatar className="size-8">
-                      <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                        {(profile.full_name || profile.email || "S")
-                          .slice(0, 2)
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel className="truncate">
-                    {profile.full_name || profile.email}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard">
-                      <User className="size-4" /> My dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                  {profile.role === "admin" && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/admin">
-                        <Settings2 className="size-4" /> Admin
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={signOut}>
-                    <LogOut className="size-4" /> Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <>
-                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                  <Link href="/login">Log in</Link>
-                </Button>
-                <Button asChild size="sm">
-                  <Link href="/signup">Sign up free</Link>
-                </Button>
-              </>
-            )}
-          </div>
+          <div className="ml-auto flex items-center gap-2">{accountSlot}</div>
         </div>
       </header>
 

@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/shell/app-shell";
+import { AccountMenu, AccountMenuSkeleton } from "@/components/shell/account-menu";
 import { Toaster } from "@/components/ui/sonner";
-import { getProfile } from "@/lib/supabase/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,16 +39,22 @@ export const viewport: Viewport = {
   themeColor: "#1d7a46",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const profile = await getProfile();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-JM"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AppShell profile={profile}>{children}</AppShell>
+        <AppShell
+          accountSlot={
+            <Suspense fallback={<AccountMenuSkeleton />}>
+              <AccountMenu />
+            </Suspense>
+          }
+        >
+          {children}
+        </AppShell>
         <Toaster position="top-center" />
       </body>
     </html>

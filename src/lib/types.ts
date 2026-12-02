@@ -19,6 +19,16 @@ export interface ExamProgramme {
   website: string | null;
 }
 
+export interface SyllabusVersion {
+  id: string;
+  subject_id: string;
+  version_label: string;
+  effective_from: string | null;
+  source_url: string | null;
+  notes: string | null;
+  is_current: boolean;
+}
+
 export interface Module {
   id: string;
   subject_id: string;

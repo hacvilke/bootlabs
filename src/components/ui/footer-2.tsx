@@ -25,10 +25,12 @@ export interface Footer2Props {
   socialLinks: SocialLink[];
   socialText: string;
   linkGroups: FooterLinkGroup[];
-  newsletterTitle: string;
-  newsletterSubtitle: string;
+  newsletterTitle?: string;
+  newsletterSubtitle?: string;
   newsletterPlaceholder?: string;
   newsletterButtonText?: string;
+  /** Set false to omit the email-capture block entirely (no backend = no fake form). */
+  showNewsletter?: boolean;
   copyright: string;
   floatingIcon?: React.ReactNode;
 }
@@ -44,6 +46,7 @@ export function Footer2({
   newsletterSubtitle,
   newsletterPlaceholder = "Enter email address",
   newsletterButtonText = "Subscribe",
+  showNewsletter = true,
   copyright,
   floatingIcon,
 }: Footer2Props) {
@@ -67,7 +70,7 @@ export function Footer2({
           </div>
 
           <div className="mt-16 flex items-center gap-4 sm:mt-24">
-            <span className="text-md opacity-90">{socialText}</span>
+            {socialText && <span className="text-md opacity-90">{socialText}</span>}
             <div className="flex items-center gap-2">
               {socialLinks.map((social, idx) => (
                 <a
@@ -115,32 +118,34 @@ export function Footer2({
               {copyright}
             </div>
 
-            <div className="order-1 w-full space-y-4 sm:max-w-sm xl:order-2">
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-sm font-medium">
-                  {newsletterSubtitle}
-                </p>
-                <h3 className="text-foreground text-base font-semibold">
-                  {newsletterTitle}
-                </h3>
-              </div>
-              <form
-                className="relative flex items-center"
-                onSubmit={(e) => e.preventDefault()}
-              >
-                <Input
-                  type="email"
-                  placeholder={newsletterPlaceholder}
-                  className="bg-muted focus-visible:ring-primary w-full rounded-full border-transparent py-6 pr-32 pl-6 shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_2px_4px_0_rgba(0,0,0,0.05),inset_0_2px_0_0px_rgba(255,255,255,0.5)] outline-none focus-visible:border-none focus-visible:ring-1 dark:shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_2px_4px_0_rgba(0,0,0,0.05),inset_0_2px_0_0px_rgba(255,255,255,0.1)]"
-                />
-                <Button
-                  type="submit"
-                  className="from-primary to-muted/40 border-primary absolute right-1.5 h-9 rounded-full bg-linear-to-b px-5 shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_2px_4px_0_rgba(0,0,0,0.05),inset_0_1px_0_0px_rgba(255,255,255,0.5)]"
+            {showNewsletter && (
+              <div className="order-1 w-full space-y-4 sm:max-w-sm xl:order-2">
+                <div className="space-y-1">
+                  <p className="text-muted-foreground text-sm font-medium">
+                    {newsletterSubtitle}
+                  </p>
+                  <h3 className="text-foreground text-base font-semibold">
+                    {newsletterTitle}
+                  </h3>
+                </div>
+                <form
+                  className="relative flex items-center"
+                  onSubmit={(e) => e.preventDefault()}
                 >
-                  {newsletterButtonText}
-                </Button>
-              </form>
-            </div>
+                  <Input
+                    type="email"
+                    placeholder={newsletterPlaceholder}
+                    className="bg-muted focus-visible:ring-primary w-full rounded-full border-transparent py-6 pr-32 pl-6 shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_2px_4px_0_rgba(0,0,0,0.05),inset_0_2px_0_0px_rgba(255,255,255,0.5)] outline-none focus-visible:border-none focus-visible:ring-1 dark:shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_2px_4px_0_rgba(0,0,0,0.05),inset_0_2px_0_0px_rgba(255,255,255,0.1)]"
+                  />
+                  <Button
+                    type="submit"
+                    className="from-primary to-muted/40 border-primary absolute right-1.5 h-9 rounded-full bg-linear-to-b px-5 shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_2px_4px_0_rgba(0,0,0,0.05),inset_0_1px_0_0px_rgba(255,255,255,0.5)]"
+                  >
+                    {newsletterButtonText}
+                  </Button>
+                </form>
+              </div>
+            )}
           </div>
         </div>
       </div>

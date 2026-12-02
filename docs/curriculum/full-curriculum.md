@@ -29,7 +29,7 @@ Non-CXC programmes also active in Jamaican Grade 10–11 (documented separately,
 |---|---|---|
 | Physics | ✅ Live | `physics.md` |
 | Biology | ✅ Live | `biology.md` |
-| Chemistry | 📄 Documented | `chemistry.md` |
+| Chemistry | ✅ Live | `chemistry.md` |
 | Integrated Science | 📄 Documented | `integrated-science.md` |
 | Human and Social Biology | 📄 Documented | `human-and-social-biology.md` |
 | Agricultural Science (Single/Double Award) | 📄 Documented | `agricultural-science.md` |
@@ -82,7 +82,13 @@ Every subject follows the same assessment model, built on the schema's `quizzes.
 - **`topic_test` / `module_test`** — a mid-term-equivalent covering one module, used once enough topics in that module are live.
 - **`mock_exam`** — a short multi-topic paper styled on the subject's **Paper 01** (or equivalent), used for end-of-term/pre-CSEC practice. Questions are tagged `origin = 'adapted_specimen'`: written by JamLearn in the *style and difficulty* of CXC's publicly released specimen papers, never copied from an actual past exam, and the quiz description always states this plainly to students.
 
-Mock exams currently live: **English A**, **Mathematics**, **Physics**, **Biology**, **Information Technology** (see each subject's page → Exam prep tab).
+Mock exams currently live: **English A**, **Mathematics**, **Physics**, **Biology**, **Information Technology** (see each subject's page → Exam prep tab). Chemistry has a topic quiz but no mock exam yet.
+
+## Recently deepened topics (beyond each subject's original flagship)
+- **Physics**: Forces and Newton's Laws (Section A) — full lesson, worked examples, quiz, flashcards
+- **Caribbean History**: The Maroons and Resistance in Jamaica (Theme 3) — full lesson, worked example, quiz, flashcards
+- **Principles of Accounts**: The Classified Balance Sheet (Section 2) — full lesson, worked example, quiz, flashcards
+- **EDPM**: Business Letters (Section V) — full lesson, worked example, quiz, flashcards
 
 ## Copyright note
 

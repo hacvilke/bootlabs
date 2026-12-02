@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type FormulaKey = "v=u+at" | "s=ut+0.5at2" | "F=ma" | "rho=m/V" | "P=F/A";
+type FormulaKey = "v=u+at" | "s=ut+0.5at2" | "F=ma" | "rho=m/V" | "P=F/A" | "v=f*lambda";
 
 const formulas: Record<
   FormulaKey,
@@ -69,6 +69,15 @@ const formulas: Record<
     ],
     compute: (x) => ({ value: x.A === 0 ? NaN : x.F / x.A, unit: "Pa" }),
     note: "Section A — Mechanics. Pressure on a surface.",
+  },
+  "v=f*lambda": {
+    label: "v = fλ (wave speed)",
+    inputs: [
+      { key: "f", label: "Frequency f", unit: "Hz" },
+      { key: "lambda", label: "Wavelength λ", unit: "m" },
+    ],
+    compute: (x) => ({ value: x.f * x.lambda, unit: "m/s" }),
+    note: "Section C — Waves and Optics. The wave equation, works for any wave type.",
   },
 };
 

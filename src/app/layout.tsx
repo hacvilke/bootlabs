@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/shell/app-shell";
 import { AccountMenu, AccountMenuSkeleton } from "@/components/shell/account-menu";
+import { ServiceWorkerRegister } from "@/components/shell/sw-register";
 import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
@@ -29,6 +30,13 @@ export const metadata: Metadata = {
     capable: true,
     title: "JamLearn",
     statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -56,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </AppShell>
         <Toaster position="top-center" />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

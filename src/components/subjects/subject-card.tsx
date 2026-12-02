@@ -8,6 +8,8 @@ import {
   Landmark,
   Atom,
   BookOpen,
+  Leaf,
+  Laptop,
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +23,8 @@ const icons: Record<string, LucideIcon> = {
   headset: Headset,
   "clipboard-list": ClipboardList,
   "file-spreadsheet": FileSpreadsheet,
+  leaf: Leaf,
+  laptop: Laptop,
 };
 
 export function SubjectCard({ subject }: { subject: Subject }) {

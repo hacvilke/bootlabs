@@ -158,6 +158,24 @@ export function SubjectPageTabs({
                 </CardContent>
               </Card>
             )}
+            <Card className="border-primary/30 bg-accent/30">
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                  <p className="text-sm font-semibold">
+                    Not sure what &quot;explain&quot; vs &quot;describe&quot; vs &quot;evaluate&quot; means?
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    This is the #1 reason CXC subject reports say students lose marks.
+                  </p>
+                </div>
+                <Link
+                  href="/exam-skills"
+                  className="shrink-0 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  Command words guide
+                </Link>
+              </CardContent>
+            </Card>
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Examination papers &amp; specimen materials</CardTitle>

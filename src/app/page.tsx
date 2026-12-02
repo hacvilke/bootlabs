@@ -22,7 +22,13 @@ const faqs = [
     id: "subjects",
     question: "What subjects are available right now?",
     answer:
-      "English A, Mathematics, Physics, History, Customer Service, Principles of Accounts, EDPM, Biology and Information Technology — aligned to CSEC and City & Guilds. More subjects and grades are being added.",
+      "English A, Mathematics, Physics, Chemistry, Biology, History, Customer Service, Principles of Accounts, EDPM and Information Technology — aligned to CSEC and City & Guilds. More subjects and grades are being added.",
+  },
+  {
+    id: "exam-skills",
+    question: "Why do I keep losing marks even when I know the content?",
+    answer:
+      "It's usually the command word. Writing a \"describe\" answer when the question says \"explain\" loses most of the marks, regardless of how correct your facts are. See the Exam Skills → Command Words guide for a full breakdown with examples, applicable across every subject.",
   },
   {
     id: "official",
@@ -82,6 +88,7 @@ export default function HomePage() {
             links: [
               { label: "Subjects", href: "/subjects" },
               { label: "AI tutor", href: "/tutor" },
+              { label: "Exam Skills", href: "/exam-skills" },
               { label: "Dashboard", href: "/dashboard" },
             ],
           },

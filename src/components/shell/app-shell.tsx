@@ -12,6 +12,10 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
 ] as const;
 
+// Shown on desktop only — the mobile bottom bar stays at 4 core
+// destinations, so Exam Skills is reached from subject pages instead.
+const desktopOnlyLinks = [{ href: "/exam-skills", label: "Exam Skills" }] as const;
+
 export function AppShell({
   accountSlot,
   children,
@@ -38,6 +42,18 @@ export function AppShell({
 
           <nav className="ml-6 hidden items-center gap-1 md:flex">
             {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                  isActive(item.href) && "bg-accent text-accent-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {desktopOnlyLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
